@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《"失控"的博弈》· 认知神经科学</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ① LOGIN -->
+<div id="login-screen" class="screen active">
+  <video id="opening-video" autoplay muted loop playsinline>
+    <source src="media/opening cinime.webm" type="video/webm">
+  </video>
+  <div id="login-overlay"></div>
+  <div id="login-box">
+    <div class="section-label">◈ 认知神经科学 · 学生登录</div>
+    <div class="row">
+      <div class="field"><label>学号</label><input id="inp-id" placeholder="输入学号" maxlength="20"></div>
+      <div class="field"><label>姓名</label><input id="inp-name" placeholder="输入姓名" maxlength="10"></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>角色选择</label>
+      <div class="avatar-row">
+        <button class="av-btn" id="av-upload" onclick="triggerUpload()">📤 上传照片</button>
+        <button class="av-btn" id="av-male"   onclick="selectChar('male')">👨 男角色</button>
+        <button class="av-btn" id="av-female" onclick="selectChar('female')">👩 女角色</button>
+      </div>
+      <input type="file" id="file-inp" accept="image/*" style="display:none" onchange="handleUpload(event)">
+    </div>
+    <button id="enter-btn" onclick="doLogin()">进 入 课 堂</button>
+    <div id="login-err"></div>
+  </div>
+</div>
+
+<!-- ② TITLE -->
+<div id="title-screen" class="screen">
+  <div id="title-stars"></div>
+  <div id="title-wrap">
+    <div id="title-label">AI-EMPOWERED COGNITIVE NEUROSCIENCE · LESSON 10</div>
+    <h1 id="title-main">《"失控"的博弈》</h1>
+    <div id="title-line"></div>
+    <div id="title-sub">认知控制的神经机制与AI赋能<span style="color:#f44336">S</span><span style="color:#2196F3">t</span><span style="color:#4CAF50">r</span><span style="color:#f44336">o</span><span style="color:#2196F3">o</span><span style="color:#4CAF50">p</span>效应实验全流程</div>
+    <div id="title-player"></div>
+    <button id="title-btn" onclick="showChapterSelect()">开始学习 →</button>
+  </div>
+</div>
+
+<!-- ③ CHAPTER SELECT -->
+<div id="chapter-select" class="screen">
+  <div id="cs-header">
+    <span style="font-size:16px;color:var(--p);letter-spacing:.1em">◈ 选择章节</span>
+    <button class="sm-btn" onclick="resumeGame()">继续当前进度</button>
+  </div>
+  <div id="chapter-grid"></div>
+</div>
+
+<!-- ④ GAME -->
+<div id="game-screen" class="screen">
+  <div id="game-bg"></div>
+  <div id="prog-bar"><div id="prog-fill"></div></div>
+
+  <div id="nameplate">
+    <img id="np-badge" src="" alt="">
+    <div id="np-info">
+      <div id="np-name">—</div>
+      <div id="np-rank">练气·脑科萌新</div>
+      <div id="xp-wrap"><div id="xp-fill"></div></div>
+    </div>
+  </div>
+
+  <button class="sm-btn" onclick="showChapterSelect()"
+    style="position:absolute;top:12px;right:16px;z-index:20">章节目录</button>
+
+  <img id="char-left"  src="" alt="">
+  <img id="char-right" src="" alt="">
+
+  <div id="holo-screen">
+    <div id="holo-head">
+      <span id="holo-title-text">◈ 全息屏</span>
+      <div>
+        <button class="holo-btn" onclick="resizeHolo(-1)">−</button>
+        <button class="holo-btn" onclick="resizeHolo(1)">+</button>
+        <button class="holo-btn" onclick="closeHolo()">✕</button>
+      </div>
+    </div>
+    <div id="holo-body"></div>
+  </div>
+
+  <div id="dlg-box">
+    <div id="dlg-speaker"></div>
+    <div id="dlg-text"></div>
+  </div>
+
+  <div id="choice-panel">
+    <div id="choice-q"></div>
+    <div id="choice-opts"></div>
+  </div>
+
+  <div id="feedback-box"></div>
+
+  <div id="nav-btns">
+    <button class="nav-btn" id="btn-prev" onclick="goScenePrev()">◀ 上一步</button>
+    <button class="nav-btn" id="btn-next" onclick="goSceneNext()">下一步 ▶</button>
+  </div>
+  <div id="kb-hint">← → / PageUp PageDown 翻页 · D 跳过动画 · Esc 章节目录</div>
+</div>
+
+<!-- ⑤ COMPLETION -->
+<div id="completion-screen" class="screen">
+  <div style="font-size:58px;margin-bottom:14px">🎉</div>
+  <div id="comp-title">课程完成！</div>
+  <div id="comp-xp">本节共获得 <span id="comp-xp-val">0</span> XP</div>
+  <button class="big-btn" onclick="showChapterSelect()">返回章节目录</button>
+</div>
+
+<!-- ⑥ LEVEL UP -->
+<div id="levelup-overlay">
+  <img id="lu-gif" src="" alt="">
+  <div id="lu-text">境界提升！</div>
+  <button id="lu-close" onclick="closeLevelUp()">继续 →</button>
+</div>
+
+<!-- ⑦ IFRAME MODAL -->
+<div id="iframe-modal">
+  <div id="iframe-head">
+    <span id="iframe-label">◈ 互动模块</span>
+    <button class="sm-btn" onclick="closeIframe()">✕ 关闭</button>
+  </div>
+  <iframe id="iframe-el" src="about:blank"></iframe>
+</div>
+
+<!-- XP TOAST -->
+<div id="xp-toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/svgs.js"></script>
+<script src="js/ch_a.js"></script>
+<script src="js/ch_b.js"></script>
+<script src="js/xp.js"></script>
+<script src="js/login.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

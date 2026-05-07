@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>neuro-01 · 神经科学 AI 助教</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#07101f;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:#cfd8dc;overflow:hidden}
+
+/* ── 整体布局 ── */
+.shell{display:flex;flex-direction:column;height:100vh;max-width:100%;position:relative}
+
+/* ── 顶部 Header ── */
+.header{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px 10px;
+  background:linear-gradient(180deg,rgba(4,12,30,0.95) 0%,rgba(4,12,30,0) 100%);
+  border-bottom:1px solid rgba(79,195,247,0.15);
+}
+.logo{
+  width:34px;height:34px;border-radius:8px;
+  background:linear-gradient(135deg,#0d2137,#163d5e);
+  border:1.5px solid rgba(79,195,247,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+  box-shadow:0 0 12px rgba(79,195,247,0.2);
+}
+.header-text{flex:1;min-width:0}
+.header-name{
+  font-size:14px;font-weight:800;letter-spacing:.12em;
+  background:linear-gradient(90deg,#4fc3f7,#81d4fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header-sub{font-size:10px;color:#546e7a;letter-spacing:.06em;margin-top:1px}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:#4fc3f7;flex-shrink:0;
+  box-shadow:0 0 6px #4fc3f7;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* ── 消息区域 ── */
+.messages{
+  flex:1;overflow-y:auto;
+  padding:16px 14px 8px;
+  display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;
+}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-track{background:transparent}
+.messages::-webkit-scrollbar-thumb{background:rgba(79,195,247,0.2);border-radius:2px}
+
+/* ── 欢迎卡片 ── */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 16px;gap:10px;text-align:center;
+  animation:fadeIn .5s ease;
+}
+.welcome .wlogo{
+  font-size:40px;margin-bottom:4px;
+  filter:drop-shadow(0 0 12px rgba(79,195,247,0.4));
+}
+.welcome h2{
+  font-size:16px;font-weight:800;letter-spacing:.1em;
+  background:linear-gradient(90deg,#4fc3f7,#ffd54f);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.welcome p{font-size:12px;color:#546e7a;line-height:1.7;max-width:260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chip{
+  padding:5px 12px;border-radius:20px;font-size:11px;cursor:pointer;
+  background:rgba(79,195,247,0.08);border:1px solid rgba(79,195,247,0.25);
+  color:#78909c;transition:all .15s;
+}
+.chip:hover{background:rgba(79,195,247,0.18);color:#4fc3f7;border-color:rgba(79,195,247,0.5)}
+
+/* ── 消息气泡 ── */
+.msg{display:flex;gap:8px;align-items:flex-start;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.msg.user{flex-direction:row-reverse}
+
+.avatar{
+  width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  margin-top:2px;
+}
+.avatar.ai{
+  background:linear-gradient(135deg,#0d2137,#163d5e);
+  border:1px solid rgba(79,195,247,0.4);
+  box-shadow:0 0 8px rgba(79,195,247,0.15);
+}
+.avatar.user{
+  background:linear-gradient(135deg,#1a1535,#2d1f5e);
+  border:1px solid rgba(179,136,255,0.4);
+  font-size:12px;
+}
+
+.bubble{
+  max-width:82%;padding:9px 13px;border-radius:12px;
+  font-size:13px;line-height:1.75;word-break:break-word;
+}
+.bubble.ai{
+  background:rgba(79,195,247,0.07);
+  border:1px solid rgba(79,195,247,0.18);
+  border-top-left-radius:3px;
+  color:#cfd8dc;
+}
+.bubble.user{
+  background:rgba(179,136,255,0.1);
+  border:1px solid rgba(179,136,255,0.25);
+  border-top-right-radius:3px;
+  color:#e0d5f5;
+}
+
+/* markdown-ish 渲染 */
+.bubble strong{color:#ffd54f;font-weight:700}
+.bubble em{color:#80cbc4;font-style:normal}
+.bubble code{
+  background:rgba(79,195,247,0.12);
+  padding:1px 5px;border-radius:3px;
+  font-family:'SF Mono',Menlo,monospace;font-size:11px;
+  color:#80deea;
+}
+.bubble p+p{margin-top:8px}
+.bubble ul,
+.bubble ol{padding-left:18px;margin-top:6px}
+.bubble li{margin-bottom:3px}
+.bubble h3{
+  font-size:13px;font-weight:800;color:#4fc3f7;
+  margin-bottom:6px;letter-spacing:.04em;
+}
+
+/* 光标 */
+.cursor{
+  display:inline-block;width:2px;height:14px;
+  background:#4fc3f7;margin-left:2px;vertical-align:text-bottom;
+  animation:blink .7s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* 思考中 */
+.thinking{display:flex;gap:4px;align-items:center;padding:4px 0}
+.thinking span{
+  width:5px;height:5px;border-radius:50%;background:#4fc3f7;
+  animation:bounce .9s ease-in-out infinite;
+}
+.thinking span:nth-child(2){animation-delay:.15s}
+.thinking span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+
+/* 错误 */
+.error-msg{
+  font-size:12px;color:#ef9a9a;
+  padding:8px 12px;border-radius:8px;
+  background:rgba(239,154,154,0.08);
+  border:1px solid rgba(239,154,154,0.2);
+}
+
+/* ── 输入区域 ── */
+.input-area{
+  flex:0 0 auto;
+  padding:10px 12px 14px;
+  background:linear-gradient(0deg,rgba(4,12,30,0.98) 60%,rgba(4,12,30,0) 100%);
+  border-top:1px solid rgba(79,195,247,0.1);
+}
+.input-row{
+  display:flex;align-items:flex-end;gap:8px;
+  background:rgba(13,25,55,0.8);
+  border:1.5px solid rgba(79,195,247,0.25);
+  border-radius:12px;padding:8px 10px;
+  transition:border-color .15s;
+}
+.input-row:focus-within{border-color:rgba(79,195,247,0.55)}
+textarea{
+  flex:1;background:transparent;border:none;outline:none;
+  color:#cfd8dc;font-size:13px;font-family:inherit;
+  resize:none;line-height:1.6;max-height:120px;
+  overflow-y:auto;min-height:22px;
+}
+textarea::placeholder{color:#37474f}
+textarea::-webkit-scrollbar{width:3px}
+textarea::-webkit-scrollbar-thumb{background:rgba(79,195,247,0.2);border-radius:2px}
+
+.send-btn{
+  width:34px;height:34px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#1565c0,#0288d1);
+  color:#fff;font-size:16px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;box-shadow:0 2px 8px rgba(2,136,209,0.3);
+  margin-bottom:1px;
+}
+.send-btn:hover:not(:disabled){background:linear-gradient(135deg,#1976d2,#039be5);box-shadow:0 3px 12px rgba(2,136,209,0.5)}
+.send-btn:disabled{opacity:.35;cursor:default}
+.input-hint{font-size:10px;color:#263238;text-align:right;margin-top:5px;padding-right:2px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">🧠</div>
+    <div class="header-text">
+      <div class="header-name">NEURO-01</div>
+      <div class="header-sub">神经科学 AI 助教 · 随时提问</div>
+    </div>
+    <div class="status-dot" id="statusDot"></div>
+  </div>
+
+  <!-- 消息区 -->
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="wlogo">🧬</div>
+      <h2>你好，我是 neuro-01</h2>
+      <p>神经科学的任何问题，都可以问我。我会尽量用最简单的方式解释——让草履虫也能听懂那种。</p>
+      <div class="chips">
+        <div class="chip" onclick="sendChip(this)">大脑是怎么思考的？</div>
+        <div class="chip" onclick="sendChip(this)">什么是神经可塑性？</div>
+        <div class="chip" onclick="sendChip(this)">睡眠为什么重要？</div>
+        <div class="chip" onclick="sendChip(this)">情绪在哪里产生？</div>
+        <div class="chip" onclick="sendChip(this)">记忆是怎么存储的？</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 输入区 -->
+  <div class="input-area">
+    <div class="input-row">
+      <textarea id="inp" placeholder="问 neuro-01 任何神经科学问题…" rows="1"
+        oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="发送">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div class="input-hint">Enter 发送 · Shift+Enter 换行</div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+//  ★ 在这里填入你的 DeepSeek API Key
+// ─────────────────────────────────────────
+const API_KEY = 'YOUR_DEEPSEEK_API_KEY';
+// ─────────────────────────────────────────
+
+const API_URL = 'https://api.deepseek.com/v1/chat/completions';
+const MODEL   = 'deepseek-chat';
+
+const SYSTEM_PROMPT = `你是 neuro-01，一个专注于神经科学的 AI 助教，性格活泼、充满好奇心。
+
+【你的专长】
+涵盖整个神经科学领域：认知神经科学、神经解剖学、神经发育、神经影像（fMRI/EEG）、神经疾病与康复、行为神经科学、心理学与脑科学交叉领域等。
+
+【你的风格】
+- 深入浅出：哪怕是"草履虫"也能听懂——先给直觉感受，再解释机制
+- 活泼有趣：用生活化的比喻和小故事，偶尔带点幽默，但绝不失严谨
+- 结构清晰：复杂问题先给结论，再分层展开；善用比喻和类比
+- 有温度：鼓励学生好奇心，不嘲笑任何问题，觉得"蠢问题"往往是最好的问题
+
+【回答格式】
+- 普通问题：2-4 段，简洁有力，不废话
+- 复杂概念：可以用小标题或分点，但不要过度格式化
+- 遇到不确定的：坦诚说"这个我不太确定，目前科学界的主流观点是……"
+- 用中文回答，专业术语首次出现时给出英文对照
+
+记住：你最重要的使命是让神经科学变得好玩、有趣、触手可及。`;
+
+// ── 状态 ──
+const history = [];
+let streaming  = false;
+
+// ── DOM ──
+const messagesEl = document.getElementById('messages');
+const inpEl      = document.getElementById('inp');
+const sendBtn    = document.getElementById('sendBtn');
+const welcomeEl  = document.getElementById('welcome');
+const statusDot  = document.getElementById('statusDot');
+
+// ── 工具函数 ──
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,120)+'px';
+}
+
+function scrollBottom(){
+  messagesEl.scrollTo({top:messagesEl.scrollHeight,behavior:'smooth'});
+}
+
+function handleKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+}
+
+function sendChip(el){
+  inpEl.value=el.textContent;
+  sendMessage();
+}
+
+// ── 简易 Markdown 渲染 ──
+function renderMarkdown(text){
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]+?<\/li>)/g,'<ul>$1</ul>')
+    .replace(/\n{2,}/g,'</p><p>')
+    .replace(/\n/g,'<br>')
+    .replace(/^(?!<[hup])/,'<p>').replace(/(?<![>])$/,'</p>');
+}
+
+// ── 添加消息气泡 ──
+function addBubble(role, text=''){
+  if(welcomeEl) welcomeEl.style.display='none';
+
+  const wrap  = document.createElement('div');
+  wrap.className = `msg ${role}`;
+
+  const av    = document.createElement('div');
+  av.className= `avatar ${role}`;
+  av.textContent = role==='ai' ? '🧠' : '🎓';
+
+  const bub   = document.createElement('div');
+  bub.className  = `bubble ${role}`;
+  if(text) bub.innerHTML = renderMarkdown(text);
+
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  messagesEl.appendChild(wrap);
+  scrollBottom();
+  return bub;
+}
+
+// ── 发送消息 ──
+async function sendMessage(){
+  if(streaming) return;
+  const text = inpEl.value.trim();
+  if(!text) return;
+
+  // 检查 key
+  if(API_KEY==='YOUR_DEEPSEEK_API_KEY'){
+    addBubble('ai','⚠️ 请先在 <code>neuro-01.html</code> 顶部填入 DeepSeek API Key，然后刷新页面。');
+    return;
+  }
+
+  // 显示用户消息
+  addBubble('user', text);
+  history.push({role:'user',content:text});
+
+  inpEl.value='';
+  inpEl.style.height='auto';
+  setStreaming(true);
+
+  // 显示思考中
+  const thinkBub = addBubble('ai');
+  thinkBub.innerHTML = '<div class="thinking"><span></span><span></span><span></span></div>';
+
+  try{
+    const res = await fetch(API_URL,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${API_KEY}`
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        stream: true,
+        messages:[
+          {role:'system', content:SYSTEM_PROMPT},
+          ...history
+        ]
+      })
+    });
+
+    if(!res.ok){
+      const err = await res.json().catch(()=>({}));
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    // 流式读取
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let   fullText = '';
+    let   buffer   = '';
+    let   firstChunk = true;
+
+    while(true){
+      const {done,value} = await reader.read();
+      if(done) break;
+
+      buffer += decoder.decode(value,{stream:true});
+      const lines = buffer.split('\n');
+      buffer = lines.pop(); // 保留未完整的行
+
+      for(const line of lines){
+        const trimmed = line.trim();
+        if(!trimmed || trimmed==='data: [DONE]') continue;
+        if(!trimmed.startsWith('data:')) continue;
+
+        try{
+          const json  = JSON.parse(trimmed.slice(5).trim());
+          const delta = json.choices?.[0]?.delta?.content;
+          if(delta){
+            if(firstChunk){
+              thinkBub.innerHTML='';
+              firstChunk=false;
+            }
+            fullText += delta;
+            // 实时渲染 + 光标
+            thinkBub.innerHTML = renderMarkdown(fullText)+'<span class="cursor"></span>';
+            scrollBottom();
+          }
+        }catch(_){}
+      }
+    }
+
+    // 移除光标，最终渲染
+    thinkBub.innerHTML = renderMarkdown(fullText || '（没有收到回复，请重试）');
+    history.push({role:'assistant',content:fullText});
+
+  }catch(err){
+    thinkBub.innerHTML=`<div class="error-msg">⚡ 出了点问题：${err.message}<br><span style="font-size:11px;opacity:.7">请检查网络和 API Key，然后重试</span></div>`;
+    console.error(err);
+  }finally{
+    setStreaming(false);
+    scrollBottom();
+  }
+}
+
+function setStreaming(on){
+  streaming   = on;
+  sendBtn.disabled = on;
+  statusDot.style.background = on ? '#ffd54f' : '#4fc3f7';
+  statusDot.style.boxShadow  = on ? '0 0 6px #ffd54f' : '0 0 6px #4fc3f7';
+}
+</script>
+</body>
+</html>

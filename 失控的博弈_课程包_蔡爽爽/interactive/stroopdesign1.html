@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Stroop效应实验蓝图交互练习</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c5e50; border-bottom: 2px solid #2c5e50; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 30px; }
+        .card { border: 2px solid #e0e0e0; padding: 20px; border-radius: 10px; transition: 0.3s; }
+        .card:hover { border-color: #2c5e50; }
+        .card h3 { color: #d35400; margin-top: 0; }
+        .quiz-section { margin-top: 40px; padding: 20px; background: #ebf2f0; border-radius: 10px; }
+        .question { margin-bottom: 20px; font-weight: bold; }
+        .feedback { margin-top: 10px; font-weight: bold; display: none; }
+        .correct { color: green; }
+        .wrong { color: red; }
+        button { background: #2c5e50; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #1e3f36; }
+        input[type="text"] { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>第一步：定义实验蓝图 (The Blueprint)</h1>
+    <p>在开始实验前，请确保你已经掌握了核心逻辑框架。</p>
+
+    <div class="grid">
+        <div class="card">
+            <h3>我们要操纵的</h3>
+            <p><strong>自变量 (IV)</strong></p>
+            <p>刺激的一致性：一致 vs 不一致</p>
+        </div>
+        <div class="card">
+            <h3>我们要测量的</h3>
+            <p><strong>因变量 (DV)</strong></p>
+            <p>反应时 (RT) 与 正确率 (ACC)</p>
+        </div>
+        <div class="card">
+            <h3>怎么做？</h3>
+            <p><strong>实验设计</strong></p>
+            <p>组内设计 (Within-Subjects)</p>
+        </div>
+    </div>
+
+    <div class="quiz-section">
+        <h2>💡 挑战：实验逻辑自检</h2>
+        
+        <div class="question">
+            1. 在不一致条件下，如果文字是“<span style="color:blue">红</span>”，自变量体现的是：
+            <select id="q1">
+                <option value="">请选择...</option>
+                <option value="wrong">文字含义与颜色匹配</option>
+                <option value="correct">文字含义与颜色冲突</option>
+            </select>
+            <button onclick="checkQ1()">检查</button>
+            <div id="f1" class="feedback"></div>
+        </div>
+
+        <div class="question">
+            2. 填空：为了测量被试处理冲突的效率，我们最重要的测量指标（因变量）是：
+            <input type="text" id="q2" placeholder="输入简称，如 RT">
+            <button onclick="checkQ2()">检查</button>
+            <div id="f2" class="feedback"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function checkQ1() {
+        const val = document.getElementById('q1').value;
+        const f = document.getElementById('f1');
+        f.style.display = 'block';
+        if(val === 'correct') {
+            f.innerHTML = "✅ 正确！这就是不一致（Incongruent）条件。";
+            f.className = "feedback correct";
+        } else {
+            f.innerHTML = "❌ 再想想，文字是红色还是蓝色？";
+            f.className = "feedback wrong";
+        }
+    }
+
+    function checkQ2() {
+        const val = document.getElementById('q2').value.toUpperCase().trim();
+        const f = document.getElementById('f2');
+        f.style.display = 'block';
+        if(val === 'RT' || val === '反应时' || val === 'REACTION TIME') {
+            f.innerHTML = "✅ 太棒了！反应时是认知心理学最核心的指标。";
+            f.className = "feedback correct";
+        } else {
+            f.innerHTML = "❌ 提示：PPT 中提到了两个指标，一个是 RT，一个是...？";
+            f.className = "feedback wrong";
+        }
+    }
+</script>
+
+</body>
+</html>

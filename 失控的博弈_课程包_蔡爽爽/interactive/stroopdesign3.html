@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroop 实验设计交互工作坊</title>
+    <style>
+        :root {
+            --primary: #843c16;
+            --secondary: #2c5e50;
+            --accent: #d35400;
+            --bg: #fdfaf6;
+            --dark-panel: #2d3436;
+        }
+
+        body { font-family: 'PingFang SC', sans-serif; background: #f0f2f5; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        /* 容器布局 */
+        #workshop-container {
+            width: 100%;
+            max-width: 900px;
+            height: 620px;
+            background: var(--bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 进度条 */
+        .progress-bar { height: 6px; background: #eee; width: 100%; }
+        #progress-fill { height: 100%; background: var(--secondary); width: 20%; transition: 0.4s; }
+
+        /* 幻灯片通用样式 */
+        .slides-wrapper { flex: 1; position: relative; }
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding: 40px; box-sizing: border-box;
+            display: none; animation: fadeIn 0.4s ease-out;
+        }
+        .slide.active { display: block; }
+
+        h2 { color: var(--primary); text-align: center; margin-top: 0; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-outline { border: 2px solid var(--secondary); background: transparent; color: var(--secondary); }
+        .btn:hover { opacity: 0.8; transform: translateY(-2px); }
+
+        /* --- 第一页：中心反馈 --- */
+        .feedback-overlay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            background: white; padding: 25px 40px; border-radius: 15px; box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border: 2px solid var(--secondary); z-index: 100; text-align: center; opacity: 0; visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); min-width: 300px;
+        }
+        .feedback-overlay.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+
+        /* --- 第三页：详情描述框 --- */
+        #detail-info-box {
+            margin-top: 25px; padding: 20px; background: #fff; border-radius: 12px;
+            border-left: 5px solid var(--accent); min-height: 80px; transition: 0.3s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); display: flex; align-items: center; color: #444; line-height: 1.6;
+        }
+        .active-piece { background-color: #ff7675 !important; color: white !important; transform: scale(1.05); }
+
+        /* --- 第四页：Prompt 实验室 (保持截图结构) --- */
+        .prompt-lab-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }
+        .prompt-btn {
+            background: white; border: 1px solid #ddd; border-radius: 8px; padding: 15px;
+            text-align: left; cursor: pointer; transition: 0.2s; color: #333; display: flex; align-items: center;
+        }
+        .prompt-btn:hover { border-color: var(--secondary); background: #fcfcfc; }
+        .prompt-btn b { margin-right: 10px; color: #777; font-size: 1.2rem; }
+        #prompt-display-box {
+            background: var(--dark-panel); color: #fab1a0; padding: 20px; border-radius: 10px;
+            font-family: 'Courier New', monospace; min-height: 250px; white-space: pre-wrap; font-size: 0.9rem;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* --- 第五页：对比表 --- */
+        .matrix-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        .matrix-table th, .matrix-table td { border: 1px solid #ddd; padding: 10px; text-align: center; font-size: 0.9rem; }
+        .matrix-table th { background: #f2f2f2; }
+
+        /* 导航脚部 */
+        .nav-footer { padding: 15px 40px; background: #fff; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+<div id="workshop-container">
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+
+    <div class="slides-wrapper">
+        <div class="slide active" id="slide-1">
+            <h2>Step 1: 定义实验蓝图</h2>
+            <p style="text-align: center;">在研究 Stroop 效应时，我们要测量（因变量）什么？</p>
+            <div class="card-grid">
+                <button class="btn btn-outline" onclick="showCenterFeedback('提示', '这是<b>自变量</b>哦！<br>是我们主动去操纵的一致性条件。')">刺激的一致性</button>
+                <button class="btn btn-outline" onclick="showCenterFeedback('正确！', '<b>反应时 (RT)</b> 是最核心的指标，反映处理冲突的速度。')">反应时 (RT)</button>
+                <button class="btn btn-outline" onclick="showCenterFeedback('正确！', '<b>正确率 (ACC)</b> 也是关键指标，用来确保被试在认真操作。')">正确率 (ACC)</button>
+                <button class="btn btn-outline" onclick="showCenterFeedback('不对哦', '实验室灯光属于<b>额外变量</b>，应保持恒定。')">实验室灯光</button>
+            </div>
+            <div id="center-feedback" class="feedback-overlay" onclick="hideCenterFeedback()">
+                <h3 id="fb-title"></h3>
+                <p id="fb-content"></p>
+                <div style="margin-top:15px; font-size: 0.8rem; color: #999;">点击任意位置关闭</div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-2">
+            <h2>Step 2: 方案抉择</h2>
+            <p style="text-align: center;">哪种设计能更精确地剥离出效应本身的影响？</p>
+            <div style="display: flex; flex-direction: column; gap: 15px; max-width: 500px; margin: 20px auto;">
+                <button class="btn btn-outline" onclick="setSlide2Feedback('❌ 提示：组间设计受个体差异（如天生反应快慢）干扰较大。')"><b>A. 组间设计：</b>找两组人，各做一种任务。</button>
+                <button class="btn btn-outline" onclick="setSlide2Feedback('✅ 正确！组内设计让被试“自己和自己比”，消除了个体差异。')"><b>B. 组内设计：</b>每人都完成两种任务。</button>
+            </div>
+            <div id="feedback-2" style="margin-top:20px; color: var(--accent); font-weight: bold; text-align: center; min-height: 24px;"></div>
+        </div>
+
+        <div class="slide" id="slide-3">
+            <h2>Step 3: 敲定执行细节</h2>
+            <p style="text-align: center;">点亮“细节拼图”，查看具体的执行建议：</p>
+            <div class="card-grid">
+                <button class="btn btn-primary piece-btn" onclick="showSlide3Detail(this, 'stimuli')">🎨 刺激材料</button>
+                <button class="btn btn-primary piece-btn" onclick="showSlide3Detail(this, 'trials')">🔢 试次数量</button>
+                <button class="btn btn-primary piece-btn" onclick="showSlide3Detail(this, 'sample')">👥 样本量</button>
+                <button class="btn btn-primary piece-btn" onclick="showSlide3Detail(this, 'flow')">⏱️ 试次流程</button>
+            </div>
+            <div id="detail-info-box">点击上方按钮点亮实验配方...</div>
+        </div>
+
+        <div class="slide" id="slide-4">
+            <h2>🤖 Prompt 实验室：将逻辑转化为指令</h2>
+            <div class="prompt-lab-layout">
+                <div class="component-list">
+                    <button class="prompt-btn" onclick="addPromptText('var')"><b>+</b> 添加：实验变量 (一致/不一致/中性)</button>
+                    <button class="prompt-btn" onclick="addPromptText('key')"><b>+</b> 添加：按键映射 (RGB对应键位)</button>
+                    <button class="prompt-btn" onclick="addPromptText('flow')"><b>+</b> 添加：试次流程 (注视点-刺激-反馈)</button>
+                    <button class="btn" style="margin-top:10px; background:#e9ecef; color:#333; border:1px solid #ccc;" onclick="resetPrompt()">重置内容</button>
+                </div>
+                <div id="prompt-display-box">【实验设计细节】</div>
+            </div>
+        </div>
+
+        <div class="slide" id="slide-5">
+            <h2>Step 5: 选择你的“武器”</h2>
+            <p style="text-align: center;">情境：你需要在线上快速招募 1000 名被试，你会用：</p>
+            <div class="card-grid" style="max-width: 500px; margin: 0 auto;">
+                <button class="btn btn-primary" onclick="showToolComp('psycho')">PsychoPy</button>
+                <button class="btn btn-primary" onclick="showToolComp('js')">jsPsych</button>
+            </div>
+            <div id="tool-fb" style="text-align:center; margin-top:15px; font-weight:bold; min-height:24px;"></div>
+            <table id="tool-matrix" class="matrix-table" style="display:none;">
+                <tr><th>维度</th><th>PsychoPy</th><th>jsPsych</th></tr>
+                <tr><td>运行环境</td><td>本地软件</td><td>网页浏览器</td></tr>
+                <tr style="background:#fff9f5"><td>优势场景</td><td>实验室精控</td><td><b>大规模/在线采集</b></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="nav-footer">
+        <button class="btn btn-outline" id="prevBtn" onclick="changeSlide(-1)" disabled>上一页</button>
+        <span id="page-indicator">1 / 5</span>
+        <button class="btn btn-primary" id="nextBtn" onclick="changeSlide(1)">下一页</button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 5;
+
+    // --- 各页面的逻辑数据 ---
+    const s3Details = {
+        stimuli: "<b>刺激材料：</b> 使用红/绿/蓝三个汉字。需涵盖<b>一致</b>（如红色的“红”）与<b>不一致</b>（如绿色的“红”）条件。",
+        trials: "<b>试次数量：</b> 建议每人完成 20-40 个正式试次，确保数据稳定并防止疲劳。",
+        sample: "<b>样本量：</b> 建议有效被试 <b>N > 30</b>，这是统计显著性的黄金标准。",
+        flow: "<b>试次流程：</b> 注视点(500ms) → 刺激呈现(按键或3000ms) → 空屏(500ms)。"
+    };
+
+    const s4Content = {
+        var: "1. 变量：颜色-词一致性（一致、不一致、中性）。",
+        key: "2. 按键：R-红色，G-绿色，B-蓝色。",
+        flow: "3. 流程：注视点(500ms) -> 刺激呈现 -> 空屏(500ms)。"
+    };
+
+    // --- 通用导航逻辑 ---
+    function changeSlide(direction) {
+        document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+        currentSlide += direction;
+        document.getElementById(`slide-${currentSlide}`).classList.add('active');
+        
+        document.getElementById('prevBtn').disabled = currentSlide === 1;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        document.getElementById('page-indicator').innerText = `${currentSlide} / ${totalSlides}`;
+        document.getElementById('progress-fill').style.width = `${(currentSlide / totalSlides) * 100}%`;
+        
+        hideCenterFeedback(); // 切换时关闭弹窗
+    }
+
+    // --- Slide 1 逻辑 ---
+    function showCenterFeedback(title, content) {
+        const fb = document.getElementById('center-feedback');
+        document.getElementById('fb-title').innerHTML = title;
+        document.getElementById('fb-content').innerHTML = content;
+        fb.classList.add('show');
+    }
+    function hideCenterFeedback() { document.getElementById('center-feedback').classList.remove('show'); }
+
+    // --- Slide 2 逻辑 ---
+    function setSlide2Feedback(text) { document.getElementById('feedback-2').innerText = text; }
+
+    // --- Slide 3 逻辑 ---
+    function showSlide3Detail(btn, key) {
+        document.querySelectorAll('.piece-btn').forEach(b => b.classList.remove('active-piece'));
+        btn.classList.add('active-piece');
+        document.getElementById('detail-info-box').innerHTML = s3Details[key];
+    }
+
+    // --- Slide 4 逻辑 ---
+    function addPromptText(key) {
+        const box = document.getElementById('prompt-display-box');
+        if (!box.innerText.includes(s4Content[key])) {
+            box.innerText += "\n" + s4Content[key];
+        }
+    }
+    function resetPrompt() { document.getElementById('prompt-display-box').innerText = "【实验设计细节】"; }
+
+    // --- Slide 5 逻辑 ---
+    function showToolComp(choice) {
+        document.getElementById('tool-matrix').style.display = 'table';
+        const fb = document.getElementById('tool-fb');
+        if(choice === 'js') {
+            fb.innerText = "✅ 选对了！jsPsych 完美契合线上大规模采集需求。";
+            fb.style.color = "green";
+        } else {
+            fb.innerText = "💡 提示：PsychoPy 虽精准，但不适合分发链接给 1000 人在线完成。";
+            fb.style.color = "var(--accent)";
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>课程幻灯片</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#07101f;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;overflow:hidden}
+  .wrap{display:flex;flex-direction:column;height:100%;padding:10px 12px 8px}
+  .slide-area{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .slide-area img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;display:block;user-select:none}
+  .nav-btn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(79,195,247,.18);border:1.5px solid rgba(79,195,247,.4);color:#4fc3f7;font-size:22px;width:40px;height:60px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;z-index:2}
+  .nav-btn:hover{background:rgba(79,195,247,.35)}
+  .nav-btn.prev{left:4px}
+  .nav-btn.next{right:4px}
+  .nav-btn:disabled{opacity:.25;cursor:default}
+  .bottom{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:7px 2px 0;gap:10px}
+  .counter{font-size:13px;color:#78909c;letter-spacing:.04em;white-space:nowrap}
+  .dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;flex:1;overflow:hidden;max-height:18px}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(79,195,247,.25);cursor:pointer;flex-shrink:0;transition:background .15s}
+  .dot.active{background:#4fc3f7}
+  .pdf-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(255,213,79,.12);border:1.5px solid rgba(255,213,79,.4);border-radius:20px;color:#ffd54f;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .15s;cursor:pointer}
+  .pdf-btn:hover{background:rgba(255,213,79,.25)}
+  .kg-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(79,195,247,.1);border:1.5px solid rgba(79,195,247,.4);border-radius:20px;color:#4fc3f7;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .15s;cursor:pointer}
+  .kg-btn:hover{background:rgba(79,195,247,.22)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="slide-area">
+    <button class="nav-btn prev" id="btnPrev" onclick="go(-1)">&#9664;</button>
+    <img id="slideImg" src="" alt="slide" draggable="false">
+    <button class="nav-btn next" id="btnNext" onclick="go(1)">&#9654;</button>
+  </div>
+  <div class="bottom">
+    <span class="counter" id="counter">1 / 1</span>
+    <div class="dots" id="dots"></div>
+    <a class="kg-btn" href="knowledge-graph.html" target="_blank">
+      🧠 知识图谱
+    </a>
+    <a class="pdf-btn" href="https://www.kdocs.cn/l/cgfdaS9pXtHS" target="_blank">
+      📄 下载 PDF
+    </a>
+  </div>
+</div>
+<script>
+const SLIDES=[
+  '../slides/00.cover.png',
+  '../slides/01.table of content.png',
+  '../slides/03.png','../slides/04.png','../slides/05.png',
+  '../slides/06.png','../slides/07.png','../slides/08.png',
+  '../slides/09.png','../slides/10.png','../slides/11.png',
+  '../slides/12.png','../slides/13.png','../slides/14.png',
+  '../slides/15.png','../slides/16.png','../slides/17.png',
+  '../slides/18.png','../slides/19.png','../slides/20.png',
+  '../slides/21.png','../slides/22.png','../slides/23.png',
+  '../slides/24.png','../slides/25.png','../slides/26.png',
+  '../slides/27.png','../slides/28.png','../slides/29.png',
+  '../slides/30.png','../slides/31.png','../slides/32.png'
+];
+let cur=0;
+const img=document.getElementById('slideImg');
+const counter=document.getElementById('counter');
+const dotsEl=document.getElementById('dots');
+const btnP=document.getElementById('btnPrev');
+const btnN=document.getElementById('btnNext');
+
+// build dots (show only first 20 to avoid overflow)
+const showDots=Math.min(SLIDES.length,20);
+for(let i=0;i<showDots;i++){
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.setAttribute('data-i',i);
+  d.onclick=()=>jump(i);
+  dotsEl.appendChild(d);
+}
+
+function jump(n){
+  cur=Math.max(0,Math.min(SLIDES.length-1,n));
+  img.src=SLIDES[cur];
+  counter.textContent=(cur+1)+' / '+SLIDES.length;
+  btnP.disabled=cur===0;
+  btnN.disabled=cur===SLIDES.length-1;
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>{
+    const di=+d.getAttribute('data-i');
+    d.classList.toggle('active',di===cur||(cur>=showDots&&di===showDots-1));
+  });
+}
+
+function go(dir){jump(cur+dir);}
+
+// keyboard support
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')go(-1);
+  if(e.key==='ArrowRight')go(1);
+});
+
+jump(0);
+</script>
+</body>
+</html>

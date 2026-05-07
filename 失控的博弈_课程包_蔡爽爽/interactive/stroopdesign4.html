@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroop 代码寻宝连线挑战</title>
+    <style>
+        :root {
+            --primary: #2c5e50;
+            --title-color: #843c16;
+            --accent: #d35400;
+            --bg: #fdfaf6;
+            --code-bg: #2d3436;
+            --line-color: #fab1a0;
+        }
+
+        body { font-family: 'PingFang SC', sans-serif; background: #eee; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+
+        .game-container {
+            width: 950px;
+            background: var(--bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        h2 { color: var(--title-color); text-align: center; margin-bottom: 10px; border-bottom: 2px solid var(--title-color); padding-bottom: 15px; }
+        .subtitle { text-align: center; color: #666; font-size: 0.95rem; margin-bottom: 30px; }
+
+        /* 布局网格 */
+        .match-area { display: grid; grid-template-columns: 320px 1fr; gap: 80px; position: relative; }
+
+        /* 左侧：任务卡片 */
+        .quest-column { display: flex; flex-direction: column; gap: 30px; z-index: 2; }
+        .node {
+            background: white; border: 2px solid #ddd; border-radius: 12px;
+            padding: 15px; cursor: pointer; position: relative; transition: 0.3s;
+        }
+        .node:hover { border-color: var(--primary); }
+        .node.selected { border-color: var(--accent); background: #fff9f5; box-shadow: 0 0 10px rgba(211, 84, 0, 0.2); }
+        .node.matched { border-color: #27ae60; background: #f1f9f5; cursor: default; }
+        
+        .node h4 { margin: 0 0 5px 0; color: var(--title-color); }
+        .node p { margin: 0; font-size: 0.85rem; color: #777; }
+
+        /* 右侧：代码块 */
+        .code-column { display: flex; flex-direction: column; gap: 20px; z-index: 2; }
+        .code-block {
+            background: var(--code-bg); color: #fab1a0; border-radius: 12px;
+            padding: 15px; font-family: 'Courier New', monospace; font-size: 0.85rem;
+            border: 2px solid transparent; cursor: pointer; transition: 0.3s; line-height: 1.4;
+        }
+        .code-block:hover { background: #353b3d; }
+        .code-block.selected { border-color: var(--accent); }
+        .code-block.matched { border-color: #27ae60; cursor: default; }
+
+        .keyword { color: #a29bfe; }
+        .comment { color: #636e72; font-style: italic; }
+        .string { color: #55efc4; }
+
+        /* 连线层 */
+        #line-svg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+        line { stroke: var(--line-color); stroke-width: 3; stroke-linecap: round; transition: 0.5s; opacity: 0.8; }
+        line.correct { stroke: #27ae60; stroke-width: 4; opacity: 1; }
+
+        #success-msg {
+            text-align: center; color: #27ae60; font-weight: bold; margin-top: 25px;
+            font-size: 1.2rem; display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h2>第三步：代码寻宝连线挑战</h2>
+    <p class="subtitle">你能找到这些关键功能对应的 jsPsych 核心代码吗？点击左侧任务，再点击右侧匹配的代码。</p>
+
+    <div class="match-area" id="match-area">
+        <svg id="line-svg"></svg>
+
+        <div class="quest-column">
+            <div class="node" id="left-1" data-pair="conflict" onclick="selectLeft('left-1')">
+                <h4>1. 冲突制造 🔍</h4>
+                <p>哪部分代码定义了“一致”与“不一致”的刺激材料？</p>
+            </div>
+            <div class="node" id="left-2" data-pair="data" onclick="selectLeft('left-2')">
+                <h4>2. 数据记录 🔍</h4>
+                <p>哪部分代码负责捕捉被试的按键、性别和反应时间？</p>
+            </div>
+            <div class="node" id="left-3" data-pair="flow" onclick="selectLeft('left-3')">
+                <h4>3. 流程控制 🔍</h4>
+                <p>哪部分代码定义了生成 Trial 的循环逻辑？</p>
+            </div>
+        </div>
+
+        <div class="code-column">
+            <div class="code-block" id="right-flow" data-pair="flow" onclick="selectRight('right-flow')">
+                <span class="keyword">function</span> generateStroopTrials(count) {<br>
+                &nbsp;&nbsp;<span class="keyword">let</span> congruent = [], incongruent = [];<br>
+                &nbsp;&nbsp;<span class="comment">// 根据 count 循环生成随机序列...</span><br>
+                }
+            </div>
+            <div class="code-block" id="right-conflict" data-pair="conflict" onclick="selectRight('right-conflict')">
+                <span class="keyword">const</span> COLORS = [<span class="string">'red'</span>, <span class="string">'green'</span>, <span class="string">'blue'</span>];<br>
+                <span class="keyword">const</span> TEXTS = [<span class="string">'红'</span>, <span class="string">'绿'</span>, <span class="string">'蓝'</span>];<br>
+                <span class="keyword">const</span> KEYS = [<span class="string">'r'</span>, <span class="string">'g'</span>, <span class="string">'b'</span>];
+            </div>
+            <div class="code-block" id="right-data" data-pair="data" onclick="selectRight('right-data')">
+                <span class="keyword">var</span> raw_data = jsPsych.data.get().filter({phase: <span class="string">'main'</span>});<br>
+                <span class="keyword">var</span> csv_content = <span class="string">"Subject_ID,Gender,RT,Correct\n"</span>;<br>
+                <span class="comment">// 遍历并构建数据行...</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-msg">🎉 寻宝成功！你已经掌握了扫视核心代码的技能！</div>
+</div>
+
+<script>
+    let selectedLeft = null;
+    let matches = 0;
+
+    function selectLeft(id) {
+        if (document.getElementById(id).classList.contains('matched')) return;
+        
+        // 重置左侧所有选中状态
+        document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+        selectedLeft = id;
+        document.getElementById(id).classList.add('selected');
+    }
+
+    function selectRight(id) {
+        if (!selectedLeft || document.getElementById(id).classList.contains('matched')) return;
+
+        const leftEl = document.getElementById(selectedLeft);
+        const rightEl = document.getElementById(id);
+
+        if (leftEl.dataset.pair === rightEl.dataset.pair) {
+            // 匹配成功
+            leftEl.classList.remove('selected');
+            leftEl.classList.add('matched');
+            rightEl.classList.add('matched');
+            
+            drawLine(leftEl, rightEl);
+            
+            selectedLeft = null;
+            matches++;
+
+            if (matches === 3) {
+                document.getElementById('success-msg').style.display = 'block';
+            }
+        } else {
+            // 匹配失败提示
+            rightEl.style.borderColor = "#e74c3c";
+            setTimeout(() => {
+                if(!rightEl.classList.contains('matched')) rightEl.style.borderColor = "transparent";
+            }, 500);
+        }
+    }
+
+    function drawLine(el1, el2) {
+        const svg = document.getElementById('line-svg');
+        const rect1 = el1.getBoundingClientRect();
+        const rect2 = el2.getBoundingClientRect();
+        const containerRect = document.getElementById('match-area').getBoundingClientRect();
+
+        const x1 = rect1.right - containerRect.left;
+        const y1 = rect1.top + rect1.height / 2 - containerRect.top;
+        const x2 = rect2.left - containerRect.left;
+        const y2 = rect2.top + rect2.height / 2 - containerRect.top;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x1); // 从起点开始
+        line.setAttribute("y2", y1);
+        line.classList.add('correct');
+        svg.appendChild(line);
+
+        // 连线动画
+        setTimeout(() => {
+            line.setAttribute("x2", x2);
+            line.setAttribute("y2", y2);
+        }, 10);
+    }
+
+    // 监听窗口大小变化重新调整连线位置（可选）
+    window.addEventListener('resize', () => {
+        // 这里可以添加重绘逻辑
+    });
+</script>
+
+</body>
+</html>

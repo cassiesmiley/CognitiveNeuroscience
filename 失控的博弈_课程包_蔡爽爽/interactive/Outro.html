@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroop：从实验到人生</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #843c16;      /* 标题深棕 */
+            --secondary: #2c5e50;    /* 墨绿 */
+            --accent: #d35400;       /* 强调橙 */
+            --bg: #fdfaf6;           /* 米白背景 */
+            --text: #333;            /* 主文字 */
+            --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            font-family: 'Inter', 'PingFang SC', sans-serif;
+            color: var(--text);
+            overflow: hidden; /* 禁止纵向滚动 */
+        }
+
+        /* 左右切换容器 */
+        .slider-container {
+            display: flex;
+            width: 400vw; /* 4页 */
+            height: 100vh;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        section {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        /* 字体样式 */
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            margin: 0;
+        }
+
+        .slide-num {
+            font-size: 8rem;
+            color: rgba(132, 60, 22, 0.1);
+            position: absolute;
+            top: 5%;
+            left: 5%;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 动态标题效果 */
+        .title-main {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* 列表/卡片样式 */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1000px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 4px solid var(--secondary);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background: white;
+        }
+
+        .feature-card h3 {
+            color: var(--accent);
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+
+        /* 总结列表 */
+        .summary-list {
+            list-style: none;
+            padding: 0;
+            max-width: 800px;
+        }
+
+        .summary-item {
+            margin-bottom: 25px;
+            padding-left: 40px;
+            position: relative;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .summary-item::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        /* 底部导航 */
+        .nav-controls {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #ddd;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn:hover {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* 激活状态动效 */
+        .active-slide .title-main {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s 0.2s ease-out;
+        }
+
+        .active-slide .feature-card, 
+        .active-slide .summary-item {
+            opacity: 1;
+            transform: translate(0);
+        }
+
+        /* 错落延时 */
+        .active-slide .delay-1 { transition-delay: 0.4s; }
+        .active-slide .delay-2 { transition-delay: 0.6s; }
+        .active-slide .delay-3 { transition-delay: 0.8s; }
+        .active-slide .delay-4 { transition-delay: 1.0s; }
+
+        /* 最后一页致谢 */
+        .thanks-section {
+            text-align: center;
+        }
+        .quote {
+            font-style: italic;
+            font-size: 1.4rem;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            color: #555;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slider-container" id="slider">
+        
+        <section class="active-slide">
+            <div class="slide-num">04</div>
+            <h1 class="title-main">从 Stroop 到真实人生</h1>
+            <p style="font-size: 1.2rem; color: #777; letter-spacing: 2px;">认知控制的启示与总结</p>
+        </section>
+
+        <section id="slide-life">
+            <h2 class="title-main">认知控制无处不在</h2>
+            <div class="grid-layout">
+                <div class="feature-card delay-1">
+                    <h3>专注力 (Focus)</h3>
+                    <p>在海量干扰中保持学习或工作的能力。</p>
+                </div>
+                <div class="feature-card delay-2">
+                    <h3>情绪调节 (Emotional Regulation)</h3>
+                    <p>在愤怒时保持冷静，抑制原始的爆发本能。</p>
+                </div>
+                <div class="feature-card delay-3">
+                    <h3>延迟满足 (Delayed Gratification)</h3>
+                    <p>为了长期目标（健康、学业）而放弃眼前的诱惑。</p>
+                </div>
+                <div class="feature-card delay-4">
+                    <h3>决策制定 (Decision Making)</h3>
+                    <p>通过理性权衡利弊，做出非惯性的最优选择。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="slide-summary">
+            <h2 class="title-main">总结：这场博弈的关键</h2>
+            <ul class="summary-list">
+                <li class="summary-item delay-1">
+                    <strong>核心概念：</strong> 认知控制是<span style="color:var(--accent)">克服习惯性反应</span>，实现目标的一组心理过程。
+                </li>
+                <li class="summary-item delay-2">
+                    <strong>经典范式：</strong> Stroop 效应生动展示了冲突，而我们通过 AI 完成了从设计到分析的全流程。
+                </li>
+                <li class="summary-item delay-3">
+                    <strong>关键脑区：</strong> <span style="color:var(--primary)">PFC (前额叶)</span> 负责维持目标，<span style="color:var(--primary)">ACC (前扣带回)</span> 负责监测冲突。
+                </li>
+                <li class="summary-item delay-4">
+                    <strong>重要意义：</strong> 它是我们作为人类，适应复杂环境、实现自我成长的核心能力。
+                </li>
+            </ul>
+        </section>
+
+        <section class="thanks-section">
+            <div class="quote title-main">
+                “心理学实验的魅力，在于它能为我们亲身的体验，提供深刻而优雅的解释。”
+            </div>
+            <p class="reveal delay-2" style="color: #888;">AI 时代让科学探索变得从未如此自由。</p>
+            <h1 class="title-main delay-3" style="font-size: 4rem; margin-top: 40px;">感谢参与！</h1>
+        </section>
+
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="moveSlide(-1)" disabled>←</button>
+        <button class="nav-btn" id="nextBtn" onclick="moveSlide(1)">→</button>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        const totalSlides = 4;
+        const slider = document.getElementById('slider');
+        const slides = document.querySelectorAll('section');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function moveSlide(direction) {
+            currentIndex += direction;
+            
+            // 更新滑块位置
+            slider.style.transform = `translateX(-${currentIndex * 100}vw)`;
+            
+            // 更新活跃状态触发动画
+            slides.forEach((slide, index) => {
+                if(index === currentIndex) {
+                    slide.classList.add('active-slide');
+                } else {
+                    slide.classList.remove('active-slide');
+                }
+            });
+
+            // 更新按钮状态
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === totalSlides - 1;
+        }
+
+        // 监听键盘左右键
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentIndex < totalSlides - 1) moveSlide(1);
+            if (e.key === 'ArrowLeft' && currentIndex > 0) moveSlide(-1);
+        });
+    </script>
+</body>
+</html>
